@@ -124,6 +124,14 @@ class GetSourceSelectionResultFromOrder
                 continue;
             }
 
+            // A configurable parent item resolves to its child's SKU, so the type check above lets it
+            // through and the same SKU was requested twice (parent + child): every configurable line
+            // deducted 2x its qty. Check the order item's own type too, as the refund observer does.
+            $ownType = $orderItem->getProductType() === 'grouped' ? 'simple' : $orderItem->getProductType();
+            if ($ownType && !$this->isSourceItemManagementAllowedForProductType->execute($ownType)) {
+                continue;
+            }
+
             $qty = $this->castQty($orderItem, $orderItem->getQtyOrdered());
 
             $selectionRequestItems[] = $this->itemRequestFactory->create([
